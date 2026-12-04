@@ -260,6 +260,29 @@ export function getCloneDirectoryPath(
   );
 }
 
+/**
+ * The folder a project already has below the same-named base folder on its
+ * source machine, so a clone keeps the grouping (`forks/t3code`) instead of
+ * landing flat. Null when the source path is not below such a folder.
+ */
+export function getMirroredCloneDirectoryPath(
+  sourceRepositoryRoot: string | null | undefined,
+  baseDirectory: string | null | undefined,
+): string | null {
+  const baseName =
+    (baseDirectory ?? "")
+      .trim()
+      .split(/[/\\]+/)
+      .filter((segment) => segment.length > 0 && segment !== "~")
+      .at(-1) ?? "";
+  if (baseName.length === 0) return null;
+  const segments = (sourceRepositoryRoot ?? "").split(/[/\\]+/).filter((s) => s.length > 0);
+  const index = segments.indexOf(baseName);
+  const rest = index < 0 ? [] : segments.slice(index + 1);
+  if (rest.length === 0 || rest.some((segment) => segment === "." || segment === "..")) return null;
+  return rest.join("/");
+}
+
 /** The clone's own folder, which folder browsing keeps at the end of the destination. */
 export function getCloneDirectoryLeafName(
   remoteUrl: string,

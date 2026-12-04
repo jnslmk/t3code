@@ -9,6 +9,7 @@ import {
   getCloneDirectoryLeafName,
   getCloneDirectoryName,
   getCloneDirectoryPath,
+  getMirroredCloneDirectoryPath,
   getAddProjectInitialQuery,
   getDefaultCloneUrl,
   githubIncompleteOwnerRepositoryMessage,
@@ -143,6 +144,22 @@ describe("add project shared logic", () => {
     expect(getCloneDirectoryName("C:\\src\\repo.git")).toBe("repo");
     expect(getCloneDirectoryName("git@github.com:repo.git")).toBe("repo");
     expect(getCloneDirectoryName("  https://github.com/owner/repo.git  ")).toBe("repo");
+  });
+
+  it("mirrors the grouping a project has below the base folder on its source machine", () => {
+    expect(
+      getMirroredCloneDirectoryPath("/home/jonas/git-projects/forks/t3code", "~/git-projects"),
+    ).toBe("forks/t3code");
+    expect(
+      getMirroredCloneDirectoryPath(
+        "/home/jonas/git-projects/nas-ansible",
+        "/home/t3-agent/git-projects/",
+      ),
+    ).toBe("nas-ansible");
+    expect(getMirroredCloneDirectoryPath("/home/jonas/git-projects", "~/git-projects")).toBeNull();
+    expect(getMirroredCloneDirectoryPath("/home/jonas/other/repo", "~/git-projects")).toBeNull();
+    expect(getMirroredCloneDirectoryPath("/home/jonas/git-projects/a/repo", "")).toBeNull();
+    expect(getMirroredCloneDirectoryPath(undefined, "~/git-projects")).toBeNull();
   });
 
   it("lays clone folders out like ghq only when asked, and only when the URL is safe", () => {

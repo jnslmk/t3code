@@ -6,6 +6,7 @@ import {
   getAddProjectInitialQuery,
   getCloneDestinationPath,
   getCloneDirectoryPath,
+  getMirroredCloneDirectoryPath,
 } from "@t3tools/client-runtime/operations/projects";
 import { resolvePastedPath } from "@t3tools/shared/path";
 import {
@@ -118,12 +119,14 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
     (protocol === "ssh" ? sshUrl : protocol === "https" ? httpsUrl : null) ?? sourceUrl;
 
   const targetEnvironment = environments.find((env) => env.environmentId === target?.environmentId);
+  const targetBaseDirectory = targetEnvironment?.serverConfig?.settings.addProjectBaseDirectory;
   const defaultPath = getCloneDestinationPath(
-    getAddProjectInitialQuery(targetEnvironment?.serverConfig?.settings.addProjectBaseDirectory),
-    getCloneDirectoryPath(
-      sourceUrl,
-      targetEnvironment?.serverConfig?.settings.ghqCloneLayout === true,
-    ),
+    getAddProjectInitialQuery(targetBaseDirectory),
+    getMirroredCloneDirectoryPath(project?.repositoryIdentity?.rootPath, targetBaseDirectory) ??
+      getCloneDirectoryPath(
+        sourceUrl,
+        targetEnvironment?.serverConfig?.settings.ghqCloneLayout === true,
+      ),
   );
   const [pathOverride, setPathOverride] = useState<string | null>(null);
   const destinationPath = pathOverride ?? defaultPath;
